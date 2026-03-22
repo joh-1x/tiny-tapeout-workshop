@@ -22,6 +22,35 @@ def high_bits(value):
 def mixed_value(value):
     return (value ^ (value >> 11) ^ (value >> 21)) & 0xFF
 
+def seven_segment_output(value, modulus):
+    if modulus == 0 or modulus > 9:
+        modulus = 10
+    value = value % modulus
+    print(f"7 Segement expected value: {value}")
+    print(f"7 Segement expected modulus: {modulus}")
+    segments = 0
+    if value == 0:
+        segments = 0b0111111
+    elif value == 1:
+        segments = 0b0000110
+    elif value == 2:
+        segments = 0b1011011
+    elif value == 3:
+        segments = 0b1001111
+    elif value == 4:
+        segments = 0b1100110
+    elif value == 5:
+        segments = 0b1101101
+    elif value == 6:
+        segments = 0b1111101
+    elif value == 7:
+        segments = 0b0000111
+    elif value == 8:
+        segments = 0b1111111
+    elif value == 9:
+        segments = 0b1101111
+    return segments
+
 @cocotb.test()
 async def test_project(dut):
     dut._log.info("Start")
@@ -44,18 +73,19 @@ async def test_project(dut):
     dut.rst_n.value = 0
     await ClockCycles(dut.clk, 1)
     dut.rst_n.value = 1
-    await ClockCycles(dut.clk, 2)
-
-    # See seed and initial test logic
-    print(f"uo_out: {dut.uo_out.value}, uio_out: {dut.uio_out.value}")
-    assert dut.uo_out.value == 0
-    assert dut.uio_out.value == mixed_value(seed)
+    # 2 cycles for the seed to propagate and 1 cycle for the first prng output to be generated
+    await ClockCycles(dut.clk, 3)
 
     rng_state = seed
-    for i in range(10):
-        await ClockCycles(dut.clk, 1)
-        rng_state = xorshift32(rng_state)
 
-        print(f"uo_out: {dut.uo_out.value}, uio_out: {dut.uio_out.value}")
-        assert dut.uo_out.value == 0
+    for i in range(20):
+        dut._log.info(f"uo_out: {dut.uo_out.value}, uio_out: {dut.uio_out.value}")
+        rng_state = xorshift32(rng_state)
         assert dut.uio_out.value == mixed_value(rng_state)
+
+        # again, it takes 2 cycles for the maximum value to propagate
+        assert dut.uo_out.value == seven_segment_output(rng_state,  3 + i - 2 if i > 1 else 17) 
+        dut.ui_in.value = 3 + i
+        #print(dut.uo_out.value)
+
+        await ClockCycles(dut.clk, 1)

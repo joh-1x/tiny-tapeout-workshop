@@ -17,7 +17,7 @@ module tt_um_joh1x_prng (
 );
 
   // All output pins must be assigned. If not used, assign to 0.
-  assign uo_out  = 8'h00;
+  //assign uo_out  = 8'h00;
   //assign uio_out = 8'h00;
   assign uio_oe  = 8'hff; // enable all IOs as outputs
 
@@ -29,17 +29,26 @@ module tt_um_joh1x_prng (
   localparam Start = 1'b0;
   localparam Work = 1'b1;
 
+  // PRNG
   reg [31:0] value;
   wire [31:0] next_value;
   xorshift32 prng (
     .value(value),
     .next_value(next_value)
   );
-  wire [31:0] mixed_value;
-  assign mixed_value = value ^ (value >> 11) ^ (value >> 21);
+  wire [31:0] mixed_value = value ^ (value >> 11) ^ (value >> 21);
 
   //assign uio_out = value[31:24];
   assign uio_out = mixed_value[7:0];
+
+  // 7 Segment output
+  wire [3:0] modulus = (ui_in == 0 || ui_in > 9) ? 10 : ui_in;
+  reg [3:0] seven_segment_value;
+  seg7 seven_segment_decoder (
+    .counter(seven_segment_value),
+    .segments(uo_out),
+    .ena_dot(1'b0)
+  );
 
   always @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -54,6 +63,10 @@ module tt_um_joh1x_prng (
           end
           Work: begin
             value <= next_value;
+            seven_segment_value <= next_value % modulus; // Update 7-segment value
+            $display("Next value: %d", next_value);
+            $display("Modulus: %d", modulus);
+            $display("Seg7 value: %d", next_value % modulus);
           end
         endcase
     end
