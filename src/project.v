@@ -42,7 +42,7 @@ module tt_um_joh1x_prng (
   assign uio_out = mixed_value[7:0];
 
   // 7 Segment output
-  wire [3:0] modulus = (ui_in == 0 || ui_in > 9) ? 10 : ui_in;
+  wire [3:0] modulus = (ui_in == 0 || ui_in > 9) ? 10 : ui_in[3:0];
   reg [3:0] seven_segment_value;
   seg7 seven_segment_decoder (
     .counter(seven_segment_value),
