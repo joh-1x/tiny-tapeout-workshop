@@ -23,7 +23,7 @@ def mixed_value(value):
     return (value ^ (value >> 11) ^ (value >> 21)) & 0xFF
 
 def seven_segment_output(value, modulus):
-    if modulus == 0 or modulus > 9:
+    if modulus == 0 or modulus > 16:
         modulus = 10
     value = value % modulus
     print(f"7 Segement expected value: {value}")
@@ -49,6 +49,18 @@ def seven_segment_output(value, modulus):
         segments = 0b1111111
     elif value == 9:
         segments = 0b1101111
+    elif value == 10:
+        segments = 0b1110111
+    elif value == 11:
+        segments = 0b1111100
+    elif value == 12:
+        segments = 0b0111001
+    elif value == 13:
+        segments = 0b1011110
+    elif value == 14:
+        segments = 0b1111001
+    elif value == 15:
+        segments = 0b1110001
     return segments
 
 @cocotb.test()

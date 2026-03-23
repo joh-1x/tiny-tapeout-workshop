@@ -41,8 +41,8 @@ module tt_um_joh1x_prng (
   //assign uio_out = value[31:24];
   assign uio_out = mixed_value[7:0];
 
-  // 7 Segment output
-  wire [3:0] modulus = (ui_in == 0 || ui_in > 9) ? 10 : ui_in[3:0];
+  // 7 Segment output, standard modulus is 10
+  wire [4:0] modulus = (ui_in == 0 || ui_in > 16) ? 10 : ui_in[4:0];
   reg [3:0] seven_segment_value;
   seg7 seven_segment_decoder (
     .counter(seven_segment_value),
@@ -63,7 +63,7 @@ module tt_um_joh1x_prng (
           end
           Work: begin
             value <= next_value;
-            seven_segment_value <= next_value % modulus; // Update 7-segment value
+            seven_segment_value <= next_value % modulus;
             $display("Next value: %d", next_value);
             $display("Modulus: %d", modulus);
             $display("Seg7 value: %d", next_value % modulus);
